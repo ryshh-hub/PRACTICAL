@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Food Delivery System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #222;
+    }
+
+    button {
+      padding: 10px 16px;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+
+    .restaurant {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    #message {
+      color: #b00020;
+    }
+  </style>
+</head>
+<body>
+  <h1>Online Food Delivery System</h1>
+
+  <button id="loadButton">Load Restaurants</button>
+  <p id="message" role="status"></p>
+  <section id="restaurantList" aria-live="polite"></section>
+
+  <script>
+    const loadButton = document.getElementById("loadButton");
+    const restaurantList = document.getElementById("restaurantList");
+    const message = document.getElementById("message");
+
+    async function loadRestaurants() {
+      message.textContent = "";
+      restaurantList.replaceChildren();
+
+      try {
+        const response = await fetch("restaurants.json");
+
+        if (!response.ok) {
+          throw new Error(`Could not load restaurant data (HTTP ${response.status}).`);
+        }
+
+        const restaurants = await response.json();
+
+        restaurants.forEach((restaurant) => {
+          const card = document.createElement("article");
+          card.className = "restaurant";
+
+          const name = document.createElement("h2");
+          name.textContent = restaurant.name;
+
+          const category = document.createElement("p");
+          category.textContent = `Food category: ${restaurant.category}`;
+
+          const location = document.createElement("p");
+          location.textContent = `Location: ${restaurant.location}`;
+
+          card.append(name, category, location);
+          restaurantList.appendChild(card);
+        });
+      } catch (error) {
+        message.textContent =
+          "Unable to load restaurants. Check that restaurants.json is available and run this page through a local web server.";
+        console.error("Restaurant loading error:", error);
+      }
+    }
+
+    loadButton.addEventListener("click", loadRestaurants);
+  </script>
+</body>
+</html>

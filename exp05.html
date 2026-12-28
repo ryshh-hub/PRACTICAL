@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Enrollment Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #263238;
+    }
+
+    h1, h2 {
+      color: #174a6e;
+    }
+
+    select {
+      padding: 8px;
+      margin: 8px 0 20px;
+      font-size: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+
+    th {
+      background: #eef4f7;
+    }
+
+    .summary {
+      padding: 16px;
+      background: #f5f8fa;
+      border-radius: 6px;
+    }
+
+    .summary p {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Online Course Enrollment Management</h1>
+
+  <label for="departmentSelect">Select department:</label>
+  <select id="departmentSelect">
+    <option value="All">All Departments</option>
+  </select>
+
+  <h2>Student Records</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Student Name</th>
+        <th>Roll Number</th>
+        <th>Course</th>
+        <th>Department</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="records"></tbody>
+  </table>
+
+  <section class="summary">
+    <p><strong>Selected Department:</strong> <span id="selectedDepartment"></span></p>
+    <p><strong>Students:</strong> <span id="studentNames"></span></p>
+    <p><strong>JavaScript Students:</strong> <span id="javascriptStudents"></span></p>
+    <p><strong>Total Enrolled in JavaScript:</strong> <span id="javascriptCount"></span></p>
+    <p><strong>Total Enrollments:</strong> <span id="totalCount"></span></p>
+  </section>
+
+  <script>
+    // (a) Array of enrollment objects
+    const enrollments = [
+      {
+        studentName: "Arun",
+        rollNumber: "101",
+        courseName: "JavaScript",
+        department: "CSE",
+        status: "Enrolled"
+      },
+      {
+        studentName: "Priya",
+        rollNumber: "102",
+        courseName: "React JS",
+        department: "CSE",
+        status: "Enrolled"
+      },
+      {
+        studentName: "Kumar",
+        rollNumber: "103",
+        courseName: "JavaScript",
+        department: "CSE",
+        status: "Pending"
+      },
+      {
+        studentName: "Divya",
+        rollNumber: "104",
+        courseName: "Python",
+        department: "IT",
+        status: "Enrolled"
+      },
+      {
+        studentName: "Ravi",
+        rollNumber: "105",
+        courseName: "Python",
+        department: "IT",
+        status: "Enrolled"
+      }
+    ];
+
+    const departmentSelect = document.getElementById("departmentSelect");
+
+    // Add department options based on the data.
+    const departments = [...new Set(enrollments.map(item => item.department))];
+
+    departments.forEach(department => {
+      const option = document.createElement("option");
+      option.value = department;
+      option.textContent = department;
+      departmentSelect.appendChild(option);
+    });
+
+    function displayEnrollments() {
+      const selectedDepartment = departmentSelect.value;
+
+      // (b) filter(): get records for the selected department.
+      const filteredEnrollments =
+        selectedDepartment === "All"
+          ? enrollments
+          : enrollments.filter(
+              enrollment => enrollment.department === selectedDepartment
+            );
+
+      // map(): get student names for the selected department.
+      const studentNames = filteredEnrollments.map(
+        enrollment => enrollment.studentName
+      );
+
+      // filter() + map(): get names of students taking JavaScript.
+      const javascriptStudents = filteredEnrollments
+        .filter(enrollment => enrollment.courseName === "JavaScript")
+        .map(enrollment => enrollment.studentName);
+
+      // reduce(): count enrolled JavaScript students.
+      const javascriptCount = filteredEnrollments.reduce(
+        (count, enrollment) =>
+          count +
+          (enrollment.courseName === "JavaScript" &&
+          enrollment.status === "Enrolled" ? 1 : 0),
+        0
+      );
+
+      // reduce(): count all enrolled records in the selection.
+      const totalCount = filteredEnrollments.reduce(
+        (count, enrollment) =>
+          count + (enrollment.status === "Enrolled" ? 1 : 0),
+        0
+      );
+
+      // Render the filtered records.
+      document.getElementById("records").innerHTML =
+        filteredEnrollments.map(enrollment => `
+          <tr>
+            <td>${enrollment.studentName}</td>
+            <td>${enrollment.rollNumber}</td>
+            <td>${enrollment.courseName}</td>
+            <td>${enrollment.department}</td>
+            <td>${enrollment.status}</td>
+          </tr>
+        `).join("");
+
+      document.getElementById("selectedDepartment").textContent =
+        selectedDepartment;
+      document.getElementById("studentNames").textContent =
+        studentNames.join(", ") || "None";
+      document.getElementById("javascriptStudents").textContent =
+        javascriptStudents.join(", ") || "None";
+      document.getElementById("javascriptCount").textContent =
+        javascriptCount;
+      document.getElementById("totalCount").textContent = totalCount;
+    }
+
+    // Update the page whenever the dropdown changes.
+    departmentSelect.addEventListener("change", displayEnrollments);
+
+    // Show all records when the page first loads.
+    displayEnrollments();
+  </script>
+</body>
+</html>
